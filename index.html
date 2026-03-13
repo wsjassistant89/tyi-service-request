@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ty Service Request</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      padding: 20px 16px 40px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.2rem;
+      color: #1a1a2e;
+      margin-bottom: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 9px;
+      font-size: 0.97rem;
+      color: #1a1a1a;
+      background: #fafafa;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: #3b82f6;
+      background: #fff;
+    }
+
+    textarea { resize: vertical; min-height: 80px; }
+
+    .field { margin-bottom: 16px; }
+    .field:last-child { margin-bottom: 0; }
+
+    .row { display: flex; gap: 12px; }
+    .row .field { flex: 1; }
+
+    /* Priority selector */
+    .priority-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .priority-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 4px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      cursor: pointer;
+      background: #fafafa;
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .priority-btn .level {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #333;
+    }
+
+    .priority-btn .dots {
+      font-size: 0.55rem;
+      margin-top: 4px;
+      letter-spacing: 1px;
+    }
+
+    .priority-btn .desc {
+      font-size: 0.6rem;
+      color: #888;
+      margin-top: 3px;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .priority-btn.selected {
+      border-color: #3b82f6;
+      background: #eff6ff;
+    }
+
+    .priority-btn.selected .level { color: #1d4ed8; }
+
+    /* Manpower toggles */
+    .toggle-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-btn {
+      padding: 8px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      background: #fafafa;
+      color: #444;
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .toggle-btn.selected {
+      border-color: #3b82f6;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 600;
+    }
+
+    /* Warranty */
+    .warranty-group { display: flex; gap: 8px; }
+    .warranty-btn {
+      flex: 1;
+      text-align: center;
+      padding: 10px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      cursor: pointer;
+      background: #fafafa;
+      font-size: 0.9rem;
+      color: #444;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .warranty-btn.selected {
+      border-color: #3b82f6;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 600;
+    }
+
+    /* Output */
+    #output-section { display: none; }
+
+    #output {
+      width: 100%;
+      background: #1e1e2e;
+      color: #cdd6f4;
+      border: none;
+      border-radius: 10px;
+      padding: 16px;
+      font-family: "Courier New", monospace;
+      font-size: 0.9rem;
+      line-height: 1.7;
+      min-height: 220px;
+      resize: vertical;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 11px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); opacity: 0.9; }
+
+    .btn-primary { background: #3b82f6; color: #fff; margin-bottom: 10px; }
+    .btn-copy   { background: #22c55e; color: #fff; margin-bottom: 10px; }
+    .btn-reset  { background: #f1f5f9; color: #555; }
+
+    .copied-msg {
+      text-align: center;
+      color: #16a34a;
+      font-size: 0.85rem;
+      font-weight: 600;
+      height: 20px;
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🔧 Ty Service Request</h1>
+
+<!-- PIC & Timing -->
+<div class="card">
+  <div class="section-title">Job Info</div>
+  <div class="row">
+    <div class="field">
+      <label>PIC</label>
+      <input type="text" id="pic" placeholder="e.g. Ricky" />
+    </div>
+    <div class="field">
+      <label>Date</label>
+      <input type="text" id="timing" placeholder="e.g. 13 March" />
+    </div>
+  </div>
+</div>
+
+<!-- Shop -->
+<div class="card">
+  <div class="section-title">Location</div>
+  <div class="field">
+    <label>Shop Name</label>
+    <input type="text" id="shop" placeholder="e.g. Kah Huat Vegetable @ PPWC" />
+  </div>
+  <div class="field">
+    <label>Address</label>
+    <input type="text" id="address" placeholder="e.g. Blk 9 Wholesale Centre #01-412" />
+  </div>
+</div>
+
+<!-- Issue -->
+<div class="card">
+  <div class="section-title">Issue</div>
+  <div class="field">
+    <textarea id="issue" placeholder="Describe the problem..."></textarea>
+  </div>
+</div>
+
+<!-- Priority -->
+<div class="card">
+  <div class="section-title">Urgency</div>
+  <div class="priority-grid">
+    <div class="priority-btn" data-p="1" onclick="selectPriority(1)">
+      <span class="level">P1</span>
+      <span class="dots">🔴⚫⚫⚫⚫</span>
+      <span class="desc">Within week</span>
+    </div>
+    <div class="priority-btn" data-p="2" onclick="selectPriority(2)">
+      <span class="level">P2</span>
+      <span class="dots">🔴🔴⚫⚫⚫</span>
+      <span class="desc">Same/next day</span>
+    </div>
+    <div class="priority-btn selected" data-p="3" onclick="selectPriority(3)">
+      <span class="level">P3</span>
+      <span class="dots">🔴🔴🔴⚫⚫</span>
+      <span class="desc">Same/next day</span>
+    </div>
+    <div class="priority-btn" data-p="4" onclick="selectPriority(4)">
+      <span class="level">P4</span>
+      <span class="dots">🔴🔴🔴🔴⚫</span>
+      <span class="desc">ASAP</span>
+    </div>
+    <div class="priority-btn" data-p="5" onclick="selectPriority(5)">
+      <span class="level">P5</span>
+      <span class="dots">🔴🔴🔴🔴🔴</span>
+      <span class="desc">Immediate</span>
+    </div>
+  </div>
+</div>
+
+<!-- Manpower & Warranty -->
+<div class="card">
+  <div class="section-title">Manpower & Status</div>
+  <div class="field">
+    <label>Manpower</label>
+    <div class="toggle-group" id="manpower-group">
+      <div class="toggle-btn" onclick="selectManpower(this)">1 Pax</div>
+      <div class="toggle-btn selected" onclick="selectManpower(this)">1–2 Pax</div>
+      <div class="toggle-btn" onclick="selectManpower(this)">2 Pax</div>
+      <div class="toggle-btn" onclick="selectManpower(this)">3 Pax</div>
+    </div>
+  </div>
+  <div class="field">
+    <label>Warranty Status</label>
+    <div class="warranty-group">
+      <div class="warranty-btn" onclick="selectWarranty(this)">✅ Under Warranty</div>
+      <div class="warranty-btn selected" onclick="selectWarranty(this)">❌ No Warranty</div>
+    </div>
+  </div>
+</div>
+
+<!-- Generate -->
+<button class="btn btn-primary" onclick="generate()">⚡ Generate Message</button>
+
+<!-- Output -->
+<div id="output-section" class="card">
+  <div class="section-title">WhatsApp Message</div>
+  <textarea id="output" readonly></textarea>
+  <br/>
+  <div class="copied-msg" id="copied-msg"></div>
+  <button class="btn btn-copy" onclick="copyText()">📋 Copy to Clipboard</button>
+  <button class="btn btn-reset" onclick="resetForm()">↩ New Request</button>
+</div>
+
+<script>
+  const PRIORITY_EMOJIS = {
+    1: "🔴⚫️⚫️⚫️⚫️",
+    2: "🔴🔴⚫️⚫️⚫️",
+    3: "🔴🔴🔴⚫️⚫️",
+    4: "🔴🔴🔴🔴⚫️",
+    5: "🔴🔴🔴🔴🔴",
+  };
+
+  let selectedPriority = 3;
+  let selectedManpower = "1–2 Pax";
+  let selectedWarranty = "no warranty";
+
+  function selectPriority(p) {
+    selectedPriority = p;
+    document.querySelectorAll(".priority-btn").forEach(el => {
+      el.classList.toggle("selected", parseInt(el.dataset.p) === p);
+    });
+  }
+
+  function selectManpower(el) {
+    selectedManpower = el.textContent.trim();
+    document.querySelectorAll(".toggle-btn").forEach(b => b.classList.remove("selected"));
+    el.classList.add("selected");
+  }
+
+  function selectWarranty(el) {
+    selectedWarranty = el.textContent.includes("No") ? "no warranty" : "warranty";
+    document.querySelectorAll(".warranty-btn").forEach(b => b.classList.remove("selected"));
+    el.classList.add("selected");
+  }
+
+  function generate() {
+    const pic      = document.getElementById("pic").value.trim() || "TBC";
+    const shop     = document.getElementById("shop").value.trim();
+    const address  = document.getElementById("address").value.trim();
+    const issue    = document.getElementById("issue").value.trim();
+    const timing   = document.getElementById("timing").value.trim() || "TBC";
+    const pEmoji   = PRIORITY_EMOJIS[selectedPriority];
+
+    if (!shop || !issue) {
+      alert("Please fill in at least Shop Name and Issue.");
+      return;
+    }
+
+    const location = address ? `${shop}\n${address}` : shop;
+
+    const msg =
+`🔻⬛️⬛️⬛️⬛️⬛️⬛️⬛️🔻
+Ty Service Request
+
+PIC[${pic}]
+
+Shop Address :
+${location}
+
+Issue :
+${issue}
+
+Urgency: P${selectedPriority}  ${pEmoji}
+
+Timing : ${timing}
+
+Manpower: ${selectedManpower}
+Status: ${selectedWarranty}
+🔺⬛️⬛️⬛️⬛️⬛️⬛️⬛️🔺`;
+
+    document.getElementById("output").value = msg;
+    document.getElementById("output-section").style.display = "block";
+    document.getElementById("output-section").scrollIntoView({ behavior: "smooth" });
+  }
+
+  function copyText() {
+    const text = document.getElementById("output").value;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(() => showCopied());
+    } else {
+      document.getElementById("output").select();
+      document.execCommand("copy");
+      showCopied();
+    }
+  }
+
+  function showCopied() {
+    const el = document.getElementById("copied-msg");
+    el.textContent = "✅ Copied! Paste into WhatsApp.";
+    setTimeout(() => { el.textContent = ""; }, 3000);
+  }
+
+  function resetForm() {
+    document.getElementById("pic").value = "";
+    document.getElementById("shop").value = "";
+    document.getElementById("address").value = "";
+    document.getElementById("issue").value = "";
+    document.getElementById("timing").value = "";
+    selectPriority(3);
+    document.querySelectorAll(".toggle-btn").forEach((b, i) => b.classList.toggle("selected", i === 1));
+    selectedManpower = "1–2 Pax";
+    document.querySelectorAll(".warranty-btn").forEach((b, i) => b.classList.toggle("selected", i === 1));
+    selectedWarranty = "no warranty";
+    document.getElementById("output-section").style.display = "none";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+</script>
+</body>
+</html>
